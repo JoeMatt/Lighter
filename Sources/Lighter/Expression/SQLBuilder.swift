@@ -10,7 +10,7 @@
 /**
  * A helper struct to build SQL queries.
  */
-public struct SQLBuilder<Base: SQLRecord>: Sendable {
+@frozen public struct SQLBuilder<Base: SQLRecord>: Sendable {
   // Called `SQLExpression` in ZeeQL/EOF
   
   @usableFromInline var sql      = ""

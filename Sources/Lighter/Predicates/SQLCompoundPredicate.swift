@@ -14,14 +14,14 @@
  * $0.lastname.hasPrefix("Da") && $0.age > 10
  * ```
  */
-public struct SQLCompoundPredicate<L, R>: SQLPredicate
+@frozen public struct SQLCompoundPredicate<L, R>: SQLPredicate
                 where L: SQLPredicate, R: SQLPredicate
 {
   
   /**
    * The operator by which the predicates are joined.
    */
-  public enum Operator: String, Sendable {
+  @frozen public enum Operator: String, Sendable {
     /// Both predicates must be true for the whole predicate to be true.
     case and = "AND"
     /// Either predicate must be true for the whole predicate to be true.

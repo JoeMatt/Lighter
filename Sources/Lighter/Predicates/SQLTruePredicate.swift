@@ -6,7 +6,7 @@
 /**
  * Returns a predicate that always matches.
  */
-public struct SQLTruePredicate: SQLPredicate {
+@frozen public struct SQLTruePredicate: SQLPredicate {
 
   public static let shared = SQLTruePredicate()
 
@@ -31,7 +31,7 @@ extension SQLPredicate where Self == SQLTruePredicate {
 /**
  * Returns a predicate that always matches or never.
  */
-public struct SQLBoolPredicate: SQLPredicate {
+@frozen public struct SQLBoolPredicate: SQLPredicate {
 
   public static let `true`  = Self(true)
   public static let `false` = Self(false)

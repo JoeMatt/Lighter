@@ -56,15 +56,14 @@ open class SQLConnectionHandler: @unchecked Sendable {
   
   // MARK: - Configuration
 
-  public struct Configuration: Hashable {
+  @frozen public struct Configuration: Hashable {
     // Note: Would be nicer to just have the URL attached to a config and have
     //       the handlers independent of specific URLs, but that makes other
     //       stuff more involved.
     
     public let readOnly : Bool
     
-    @inlinable
-    public init(readOnly: Bool = false) {
+        public init(readOnly: Bool = false) {
       self.readOnly = readOnly
     }
   }
@@ -73,7 +72,6 @@ open class SQLConnectionHandler: @unchecked Sendable {
   public let readOnly     : Bool
   public let writeTimeout : TimeInterval
   
-  @inlinable
   public init(url: URL, readOnly: Bool = false,
               writeTimeout: TimeInterval = 10.0)
   {

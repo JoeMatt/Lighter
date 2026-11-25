@@ -102,7 +102,7 @@ public protocol SQLiteValueType: Sendable {
  * An error happened while converting between SQLite types and a
  * `RawRepresentable`.
  */
-public enum SQLiteRawConversionError<RawValue: Sendable>: Swift.Error, Sendable
+@frozen public enum SQLiteRawConversionError<RawValue: Sendable>: Swift.Error, Sendable
 {
   
   /// The raw value initializers returned `nil` for the given raw value.
@@ -158,7 +158,7 @@ extension RawRepresentable where Self.RawValue: SQLiteValueType {
 
 extension Bool : SQLiteValueType {
 
-  public enum SQLiteBoolConversionError: Swift.Error {
+  @frozen public enum SQLiteBoolConversionError: Swift.Error {
     case couldNotParseString(String)
   }
 
@@ -521,7 +521,7 @@ extension Array: SQLiteValueType where Element == UInt8 {
 
 extension Date : SQLiteValueType {
   
-  public enum SQLiteDateStorageStyle: Hashable, Sendable {
+  @frozen public enum SQLiteDateStorageStyle: Hashable, Sendable {
     case timeIntervalSince1970
     case formatter(DateFormatter)
   }
@@ -551,7 +551,7 @@ extension Date : SQLiteValueType {
   }()
 #endif
   
-  public enum SQLiteDateConversionError: Swift.Error, Sendable {
+  @frozen public enum SQLiteDateConversionError: Swift.Error, Sendable {
     case unexpectedNull
     case couldNotParseDateString(String)
   }
@@ -663,7 +663,7 @@ extension Data: SQLiteValueType {
 
 extension URL : SQLiteValueType {}
 extension URL {
-  public struct SQLCouldNotParseURL: Swift.Error, Sendable {
+  @frozen public struct SQLCouldNotParseURL: Swift.Error, Sendable {
     public let string : String
     public init(string: String) { self.string = string }
   }
@@ -701,7 +701,7 @@ extension URL {
 
 extension Decimal : SQLiteValueType {
   
-  public struct SQLCouldNotParseDecimal: Swift.Error, Sendable {
+  @frozen public struct SQLCouldNotParseDecimal: Swift.Error, Sendable {
     public let string : String
     public init(string: String) { self.string = string }
   }
@@ -755,7 +755,7 @@ extension Decimal : SQLiteValueType {
 
 extension UUID : SQLiteValueType {
   
-  public enum SQLiteUUIDStorageStyle: Hashable, Sendable {
+  @frozen public enum SQLiteUUIDStorageStyle: Hashable, Sendable {
     case string
     case blob
   }
@@ -767,7 +767,7 @@ extension UUID : SQLiteValueType {
   public static var sqlUUIDStorageStyle = SQLiteUUIDStorageStyle.blob
 #endif
   
-  public enum SQLCouldNotLoadUUID: Swift.Error, Sendable {
+  @frozen public enum SQLCouldNotLoadUUID: Swift.Error, Sendable {
     case couldNotParseString(String)
     case dataWithInvalidLength(Int)
   }

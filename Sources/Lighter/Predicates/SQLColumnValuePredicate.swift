@@ -18,9 +18,9 @@ import struct Foundation.Data
  * }
  * ```
  */
-public struct SQLColumnValuePredicate<C: SQLColumn>: SQLPredicate {
+@frozen public struct SQLColumnValuePredicate<C: SQLColumn>: SQLPredicate {
   
-  public enum ComparisonOperator: String {
+  @frozen public enum ComparisonOperator: String {
     
     /**
      * Check whether the ``SQLColumn`` is the same like the given value.

@@ -6,7 +6,7 @@
 /**
  * The sort order that can be applied in select. Ascending or descending.
  */
-public enum SQLSortOrder: String, Sendable {
+@frozen public enum SQLSortOrder: String, Sendable {
   case ascending  = "ASC"
   case descending = "DESC"
 }

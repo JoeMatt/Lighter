@@ -14,13 +14,13 @@
  * }
  * ```
  */
-public struct SQLColumnComparisonPredicate<L, R>: SQLPredicate
+@frozen public struct SQLColumnComparisonPredicate<L, R>: SQLPredicate
                 where L: SQLColumn,
                       R: SQLColumn,
                       L.Value == R.Value
 {
   
-  public enum ComparisonOperator: String {
+  @frozen public enum ComparisonOperator: String {
     
     /**
      * Check whether the ``SQLColumn`` is the same like the other column

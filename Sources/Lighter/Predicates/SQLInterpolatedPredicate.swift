@@ -12,7 +12,7 @@
  * "\($0.personId) LIKE UPPER(\(name))"
  * ```
  */
-public struct SQLInterpolatedPredicate: SQLPredicate,
+@frozen public struct SQLInterpolatedPredicate: SQLPredicate,
                                         ExpressibleByStringInterpolation
 {
   /// The interpolation to use.
