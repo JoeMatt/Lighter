@@ -3,7 +3,7 @@
 //  Copyright © 2022-2024 ZeeZide GmbH.
 //
 
-public struct SQLInterpolation: StringInterpolationProtocol, Sendable {
+@frozen public struct SQLInterpolation: StringInterpolationProtocol, Sendable {
   
   @usableFromInline
   enum Fragment: Sendable {

@@ -6,7 +6,7 @@
 /**
  * Returns a predicate that always matches.
  */
-public struct SQLTruePredicate: SQLPredicate {
+@frozen public struct SQLTruePredicate: SQLPredicate {
 
   @inlinable
   static var shared : SQLTruePredicate { SQLTruePredicate() }
@@ -32,7 +32,7 @@ extension SQLPredicate where Self == SQLTruePredicate {
 /**
  * Returns a predicate that always matches or never.
  */
-public struct SQLBoolPredicate: SQLPredicate {
+@frozen public struct SQLBoolPredicate: SQLPredicate {
 
   @inlinable
   public static var `true`  : Self { Self(true)  }

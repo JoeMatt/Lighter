@@ -11,7 +11,7 @@ import struct Foundation.URL
  * This carries a higher level error type as well as the SQLite3
  * error code and message.
  */
-public struct LighterError: Swift.Error, Sendable {
+@frozen public struct LighterError: Swift.Error, Sendable {
   
   /// The higher level error type.
   public let type    : ErrorType
@@ -31,7 +31,7 @@ public struct LighterError: Swift.Error, Sendable {
   }
 
   /// The kind of the error that happened within Lighter.
-  public enum ErrorType: Hashable, Sendable {
+  @frozen public enum ErrorType: Hashable, Sendable {
     
     // Those are Sendable, they are the record types internally.
     case insertFailed(record: any SQLInsertableRecord)

@@ -18,7 +18,7 @@
  * }
  * ```
  */
-public struct SQLColumnValueRangePredicate<C: SQLColumn>: SQLPredicate
+@frozen public struct SQLColumnValueRangePredicate<C: SQLColumn>: SQLPredicate
                 where C.Value: Comparable
 {
   

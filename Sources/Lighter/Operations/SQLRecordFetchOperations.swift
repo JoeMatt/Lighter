@@ -13,7 +13,7 @@ import func SQLite3.sqlite3_column_int64
  * It then provides the applicable functions for the ``SQLRecord`` bound to the
  * property.
  */
-public struct SQLRecordFetchOperations<Ops, T: SQLRecord>
+@frozen public struct SQLRecordFetchOperations<Ops, T: SQLRecord>
                 where Ops: SQLDatabaseOperations
 {
   

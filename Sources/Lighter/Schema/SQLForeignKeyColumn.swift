@@ -25,7 +25,7 @@ public protocol SQLForeignKeyColumn: SQLColumn, Sendable {
  *
  * Checkout the ``SQLForeignKeyColumn`` description for more information.
  */
-public struct MappedForeignKey<T, Value, DestinationColumn>
+@frozen public struct MappedForeignKey<T, Value, DestinationColumn>
               : SQLForeignKeyColumn,
                 @unchecked Sendable // to workaround `KeyPath` Sendability.
          where T: SQLRecord, Value: SQLiteValueType & Hashable,

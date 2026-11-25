@@ -45,7 +45,7 @@ public protocol SQLColumnValueChange {
  *
  * Checkout the ``SQLColumnValueChange`` description for more information.
  */
-public struct MappedColumnValueChange<C>: SQLColumnValueChange
+@frozen public struct MappedColumnValueChange<C>: SQLColumnValueChange
                 where C: SQLColumn, C.T: SQLTableRecord
 {
   // the column itself doesn't need to have identity
@@ -59,7 +59,7 @@ public struct MappedColumnValueChange<C>: SQLColumnValueChange
  * A helper object for record diffing.
  */
 @dynamicMemberLookup
-public struct SQLRecordDiffingState<T: SQLTableRecord> {
+@frozen public struct SQLRecordDiffingState<T: SQLTableRecord> {
   
   @inlinable
   var schema  : T.Schema { T.schema }

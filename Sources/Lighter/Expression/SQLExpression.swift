@@ -12,7 +12,7 @@
  * "SELECT * FROM person WHERE \($0.personId) LIKE UPPER(\(name))"
  * ```
  */
-public struct SQLExpression: ExpressibleByStringInterpolation {
+@frozen public struct SQLExpression: ExpressibleByStringInterpolation {
   
   @usableFromInline
   let interpolation : SQLInterpolation
