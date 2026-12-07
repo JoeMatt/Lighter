@@ -11,7 +11,7 @@
  * !$0.lastname.contains("uck")
  * ```
  */
-public struct SQLNotPredicate<P: SQLPredicate>: SQLPredicate {
+@frozen public struct SQLNotPredicate<P: SQLPredicate>: SQLPredicate {
 
   /// The predicate to be negated.
   public let predicate : P

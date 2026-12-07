@@ -58,7 +58,7 @@ public protocol SQLColumn: Hashable, Sendable {
  *
  * Checkout the ``SQLColumn`` description for more information.
  */
-public struct MappedColumn<T, Value>: SQLColumn,
+@frozen public struct MappedColumn<T, Value>: SQLColumn,
          @unchecked Sendable // to workaround `KeyPath` Sendability.
          where T: SQLRecord, Value: SQLiteValueType & Hashable
 {

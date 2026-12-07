@@ -20,7 +20,7 @@
  * }
  * ```
  */
-public struct SQLColumnValueSetPredicate<C: SQLColumn>: SQLPredicate {
+@frozen public struct SQLColumnValueSetPredicate<C: SQLColumn>: SQLPredicate {
     
   /// The column to compare the values against.
   public let column : C

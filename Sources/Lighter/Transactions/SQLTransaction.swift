@@ -83,8 +83,7 @@ public class SQLTransaction<DB: SQLDatabase>: SQLDatabaseFetchOperations {
    *   - handle:   The SQLite3 database handle that was assigned to the
    *               transaction by the database.
    */
-  @inlinable
-  public init(_ database: DB, handle: OpaquePointer) {
+    public init(_ database: DB, handle: OpaquePointer) {
     self.database = database
     self.connectionHandler =
       .unsafeReuse(handle, url: database.connectionHandler.url)

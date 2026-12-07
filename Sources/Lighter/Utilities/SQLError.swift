@@ -17,7 +17,7 @@ import func SQLite3.sqlite3_errmsg
  * guard rc == SQLITE3_OK else { throw SQLError(db) }
  * ```
  */
-public struct SQLError: Swift.Error, Equatable {
+@frozen public struct SQLError: Swift.Error, Equatable {
   
   /// The SQLite3 error code.
   public let code    : Int32
