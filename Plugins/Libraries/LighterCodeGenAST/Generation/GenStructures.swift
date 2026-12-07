@@ -1,21 +1,27 @@
 //
 //  Created by Helge Heß.
-//  Copyright © 2022-2024 ZeeZide GmbH.
+//  Copyright © 2022-2025 ZeeZide GmbH.
 //
 
 public extension CodeGenerator {
   
   /// public static let schema = Schema()
   /// public var personId  : Int
-  func generateInstanceVariable(_    value : Struct.InstanceVariable,
+  func generateInstanceVariable(_    value : TypeDefinition.InstanceVariable,
                                 `static`   : Bool = false,
                                 omitPublic : Bool = false)
   {
     assert(value.type != nil || value.value != nil)
     
     func writeBody() {
-      if value.public && !omitPublic { append("public ") }
+      switch value.visibility {
+        case .public: if !omitPublic { append("public ") }
+        case .fileprivate, .private: append("\(value.visibility.rawValue) ")
+        case .internal: break // default
+      }
+      
       if `static` { append("static ") }
+            
       append(value.let ? "let " : "var ")
       append(tickedWhenReserved(value.name))
       if let type = value.type {
@@ -45,7 +51,7 @@ public extension CodeGenerator {
       }
     }
     
-    if value.nonIsolatedUnsafe {
+    if value.flags.contains(.nonIsolatedUnsafe) {
       if let ( major, minor ) = value.minimumSwiftVersion,
          (major > 5) || (major >= 5 && minor >= 10)
       {
@@ -77,7 +83,7 @@ public extension CodeGenerator {
       writePlain()
     }
   }
-  
+
   /**
    * ```swift
    * public struct Person: SQLKeyedTableRecord, Identifiable {
@@ -100,7 +106,35 @@ public extension CodeGenerator {
    * }
    * ```
    */
-  func generateStruct(_ value: Struct, omitPublic: Bool = false) {
+  func generateStruct(_ value: TypeDefinition, omitPublic: Bool = false) {
+    assert(value.kind == .struct)
+    generateTypeDefinition(value, omitPublic: omitPublic)
+  }
+
+  /**
+   * ```swift
+   * public struct Person: SQLKeyedTableRecord, Identifiable {
+   *
+   *   public static let schema = Schema()
+   *
+   *   @inlinable
+   *   public var id : Int { personId }
+   *
+   *   public var personId  : Int
+   *   public var lastname  : String
+   *   public var firstname : String?
+   *
+   *   @inlinable
+   *   public init(personId: Int = 0, lastname: String, firstname: String? = nil) {
+   *     self.personId  = personId
+   *     self.lastname  = lastname
+   *     self.firstname = firstname
+   *   }
+   * }
+   * ```
+   */
+  func generateTypeDefinition(_ value: TypeDefinition, omitPublic: Bool = false)
+  {
     if !source.isEmpty { appendEOLIfMissing() }
     
     if let comment = value.comment {
@@ -113,8 +147,15 @@ public extension CodeGenerator {
     
     do { // header
       appendIndent()
+      assert(!value.final || value.kind == .class)
       if value.public && !omitPublic { append("public ") }
-      append("struct ")
+      if value.final { append("final ") }
+      switch value.kind {
+        case .struct : append("struct ")
+        case .class  : append("class ")
+        case .enum   : append("enum ")
+        case .actor  : append("actor ")
+      }
       append(tickedWhenReserved(value.name))
       
       if !value.conformances.isEmpty {
@@ -129,12 +170,24 @@ public extension CodeGenerator {
       
       if !value.typeAliases.isEmpty { writeln() }
       for ( name, ref ) in value.typeAliases {
-        writeln("\(pubPrefix)typealias \(tickedWhenReserved(name))\(configuration.propertyValueSeparator)\(string(for: ref))")
+        writeln("\(pubPrefix)typealias \(tickedWhenReserved(name))"
+              + "\(configuration.propertyValueSeparator)\(string(for: ref))")
       }
       
-      for structure in value.structures {
+      for nestedType in value.nestedTypes {
         writeln()
-        generateStruct(structure)
+        generateTypeDefinition(nestedType)
+      }
+      
+      if !value.cases.isEmpty { writeln() }
+      for theCase in value.cases {
+        let name = theCase.name
+        if let value = theCase.value {
+          writeln("case \(tickedWhenReserved(name)) = \(string(for: value))")
+        }
+        else {
+          writeln("case \(tickedWhenReserved(name))")
+        }
       }
       
       // Later: I'd really like to vertically align the colors and equals.

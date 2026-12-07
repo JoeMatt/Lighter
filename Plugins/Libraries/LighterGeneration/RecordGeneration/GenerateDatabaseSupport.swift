@@ -1,6 +1,6 @@
 //
 //  Created by Helge Heß.
-//  Copyright © 2022 ZeeZide GmbH.
+//  Copyright © 2022-2024 ZeeZide GmbH.
 //
 
 import LighterCodeGenAST
@@ -143,7 +143,8 @@ extension EnlighterASTGenerator {
    * ```
    */
   func generateModuleSingleton(name propertyName: String = "module",
-                               for filename: String) -> Struct.InstanceVariable
+                               for filename: String)
+       -> TypeDefinition.InstanceVariable
   {
     let name : Expression
     let ext  : Expression
@@ -191,10 +192,12 @@ extension EnlighterASTGenerator {
   /**
    * Generate the SQLError struct, required when not used w/ Lighter.
    */
-  func generateSQLError(name: String = "SQLError") -> Struct {
-    return Struct(
-      public: options.public, name: name,
-      conformances: [.name("Swift.Error"), .name("Equatable")],
+  func generateSQLError(name: String = "SQLError") -> TypeDefinition {
+    return TypeDefinition(
+      public: options.public, kind: .struct, name: name,
+      conformances: [
+        .name("Swift.Error"), .name("Equatable"), .name("Sendable")
+      ],
       variables: [
         .let(public: options.public, "code" , .int32,
              comment: "The SQLite3 error code (`sqlite3_errcode`)."),
@@ -226,7 +229,7 @@ extension EnlighterASTGenerator {
         )
       ],
       comment: .init(
-        headline: "A SQLError that can be used with SQLite",
+        headline: "A SQLError that can be used with SQLite.",
         examples: [
           .init(headline: "Setup from SQLite3 database handle",
                 code:
