@@ -289,14 +289,6 @@ public extension CodeGenerator {
 
     if `static` { append("static ") }
     
-    func appendExtraFlags() {
-      if value.flags.contains(.mutating) { append("mutating ") }
-      if value.flags.contains(.async)    { append("async ")    }
-      if value.flags.contains(.throws)   { append("throwing ") }
-    }
-    
-    if value.setStatements.isEmpty { appendExtraFlags() }
-    
     append("var ")
     append(tickedWhenReserved(value.name))
     append(configuration.propertyTypeSeparator) // " : "
@@ -337,19 +329,28 @@ public extension CodeGenerator {
       }
     }
     
-    if value.setStatements.isEmpty {
+    let readOnly = value.setStatements.isEmpty
+    let mutatingGetter = value.flags.contains(.mutating)
+    // Swift only supports asynchronous or throwing getters on read-only properties.
+    let asyncGetter = readOnly && value.flags.contains(.async)
+    let throwingGetter = readOnly && value.flags.contains(.throws)
+    if readOnly && !mutatingGetter && !asyncGetter && !throwingGetter {
       genStatements(value.statements)
     }
     else {
       indentedCodeBlock {
-        appendIndent()
-        appendExtraFlags()
-        append("set")
-        genStatements(value.setStatements)
+        if !readOnly {
+          appendIndent()
+          if mutatingGetter { append("mutating ") }
+          append("set")
+          genStatements(value.setStatements)
+        }
         
         appendIndent()
-        appendExtraFlags()
+        if mutatingGetter { append("mutating ") }
         append("get")
+        if asyncGetter { append(" async") }
+        if throwingGetter { append(" throws") }
         genStatements(value.statements)
       }
     }

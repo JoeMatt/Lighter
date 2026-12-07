@@ -70,6 +70,7 @@ public struct Extension {
   @inlinable
   public var isEmpty : Bool {
     functions.isEmpty && typeDefinitions.isEmpty && typeFunctions.isEmpty
+      && conformances.isEmpty && typeVariables.isEmpty
   }
 }
 
