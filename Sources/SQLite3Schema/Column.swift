@@ -331,8 +331,10 @@ fileprivate extension Schema.Column.DefaultValue {
           return .real(sqlite3_column_double(stmt, 0))
           
         case SQLITE_BLOB:
-          if let blob  = sqlite3_column_blob(stmt, 0) {
-            let count  = Int(sqlite3_column_bytes(stmt, 0))
+          let bytes = sqlite3_column_blob(stmt, 0)
+          let count = Int(sqlite3_column_bytes(stmt, 0))
+          if count == 0 { return .blob([]) }
+          if let blob = bytes {
             let buffer = UnsafeRawBufferPointer(start: blob, count: count)
             return .blob([UInt8](buffer))
           }
