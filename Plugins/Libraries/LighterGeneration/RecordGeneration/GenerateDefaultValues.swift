@@ -145,6 +145,7 @@ extension EnlighterASTGenerator {
             ])
         }
       case .currentDate, .currentTime: // YYYY-MM-DD & HH:MM:SS
+        guard options.allowFoundation else { return cannotConvert() }
         // those only make sense for string properties?
         switch property.propertyType {
           case .integer, .double, .decimal, .bool, .date, .url, .uint8Array,
@@ -156,6 +157,7 @@ extension EnlighterASTGenerator {
                                                   : "HH:mm:ss"))
         }
       case .currentTimestamp:
+        guard options.allowFoundation else { return cannotConvert() }
         switch property.propertyType {
           case .decimal, .bool, .url, .uint8Array, .data, .uuid, .custom:
             return cannotConvert()

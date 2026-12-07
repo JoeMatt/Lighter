@@ -304,6 +304,16 @@ fileprivate extension Schema.Column.DefaultValue {
       }
       var stmt : OpaquePointer?
       guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
+        // SQLite accepts a bare identifier as a string in a DEFAULT clause.
+        if let first = text.utf8.first, first != 0x24,
+           !(0x30...0x39).contains(first),
+           text.utf8.allSatisfy({
+             (0x41...0x5A).contains($0) || (0x61...0x7A).contains($0)
+             || (0x30...0x39).contains($0) || $0 == 0x5F || $0 == 0x24
+             || $0 >= 0x80
+           }) {
+          return .text(text)
+        }
         print("WARN: Could not parse DEFAULT value:", text) // eek
         return .null
       }
