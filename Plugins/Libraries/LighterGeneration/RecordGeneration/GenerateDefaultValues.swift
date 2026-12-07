@@ -1,6 +1,6 @@
 //
 //  Created by Helge Heß.
-//  Copyright © 2022 ZeeZide GmbH.
+//  Copyright © 2022-2024 ZeeZide GmbH.
 //
 
 import LighterCodeGenAST
@@ -59,7 +59,11 @@ extension EnlighterASTGenerator {
 
       case .real(let value):
         switch property.propertyType {
-          case .integer    : return .double(value)
+          case .integer:
+            guard let integer = Int(exactly: value) else {
+              return cannotConvert()
+            }
+            return .integer(integer)
           case .double     : return .double(value)
           case .string     : return .string("\(value)")
           case .bool       : return value != 0 ? .true : .false
@@ -89,9 +93,9 @@ extension EnlighterASTGenerator {
           
           case .bool:
             switch value {
-              case "true", "YES", "1" : return .true
-              case "false", "NO", "0" : return .false
-              default                 : return cannotConvert()
+              case "true", "YES", "1", "TRUE"  : return .true
+              case "false", "NO", "0", "FALSE" : return .false
+              default                          : return cannotConvert()
             }
 
           case .date:
@@ -140,6 +144,37 @@ extension EnlighterASTGenerator {
               ( "uuid", .tuple(value.map { .integer(Int($0)) }) )
             ])
         }
+      case .currentDate, .currentTime: // YYYY-MM-DD & HH:MM:SS
+        guard options.allowFoundation else { return cannotConvert() }
+        // those only make sense for string properties?
+        switch property.propertyType {
+          case .integer, .double, .decimal, .bool, .date, .url, .uint8Array,
+               .data, .uuid, .custom:
+            return cannotConvert()
+          case .string:
+            return .formattedCurrentDate(format: (value == .currentDate
+                                                  ? "yyyy-MM-dd"
+                                                  : "HH:mm:ss"))
+        }
+      case .currentTimestamp:
+        guard options.allowFoundation else { return cannotConvert() }
+        switch property.propertyType {
+          case .decimal, .bool, .url, .uint8Array, .data, .uuid, .custom:
+            return cannotConvert()
+          case .date:
+            return .call(name: "Foundation.Date")
+          case .double:
+            return .variableReference(
+              instance: "Foundation.Date()", name: "timeIntervalSince1970")
+          case .integer:
+            return .cast(
+              .variableReference(
+                instance: "Foundation.Date()", name: "timeIntervalSince1970"),
+              to: .int
+            )
+          case .string:
+            return .formattedCurrentDate(format: "yyyy-MM-dd HH:mm:ss")
+        }
     }
   }
   
@@ -173,5 +208,30 @@ extension EnlighterASTGenerator {
       
       case .custom(let type): return .call(name: type) // XYZ()
     }
+  }
+}
+
+// MARK: - Date Formatting Convenience
+
+fileprivate extension Expression {
+  
+  static func formattedCurrentDate(format: String) -> Self {
+    .inlineClosureCall([
+      .let("fmt", is: .call(name: "DateFormatter")),
+      .set(instance: "fmt", "locale",
+           .call(name: "Locale", parameters: [
+            ("identifier", .string("en_US_POSIX"))
+           ])),
+      .set(instance: "fmt", "timeZone",
+           .call(name: "TimeZone", parameters: [
+            ("secondsFromGMT", .integer(0))
+           ])),
+      .set(instance: "fmt", "dateFormat", .string(format)),
+      .return(.call(instance: "fmt",
+                    name: "string",
+                    parameters: [
+                      ("from", .call(name: "Date"))
+                    ]))
+    ])
   }
 }

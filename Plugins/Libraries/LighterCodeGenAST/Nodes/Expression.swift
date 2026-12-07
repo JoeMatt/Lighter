@@ -1,6 +1,6 @@
 //
 //  Created by Helge Heß.
-//  Copyright © 2022-2024 ZeeZide GmbH.
+//  Copyright © 2022-2025 ZeeZide GmbH.
 //
 
 /**
@@ -14,6 +14,20 @@ public indirect enum Expression: Equatable {
     case notEqual           = "!="
     case greaterThanOrEqual = ">="
     case lessThan           = "<"
+  }
+  
+  public struct Pair<T1, T2>: Equatable, Sendable
+    where T1: Equatable & Sendable, T2: Equatable & Sendable
+  {
+    // Just exists because tuples do not conform to Equatable?
+    public var lhs : T1
+    public var rhs : T2
+    
+    @inlinable
+    public init(_ lhs: T1, _ rhs: T2) {
+      self.lhs = lhs
+      self.rhs = rhs
+    }
   }
   
   /// Just an arbitrary string to inject
@@ -49,6 +63,9 @@ public indirect enum Expression: Equatable {
   /// `[ 10, 20 ]`
   case array([ Expression ])
 
+  /// `[ 10: "hello", 20: "world" ]`
+  case dictionary([ Pair<Expression, Expression> ])
+
   /// `10, 20, 30`
   case varargs([ Expression ])
   
@@ -73,7 +90,10 @@ public indirect enum Expression: Equatable {
   /// `a!`
   case forceUnwrap(Expression)
   
-  /// `{ return 46 + 2 }`
+  /// `{ return 46 + 2 }` (w/o calling it)
+  case closure([ Statement ])
+
+  /// `{ return 46 + 2 }()` (calling it)
   case inlineClosureCall([ Statement ])
 }
 
@@ -82,12 +102,12 @@ public indirect enum Expression: Equatable {
  *
  * Used as the value for ``Expression/functionCall(_:)``.
  */
-public struct FunctionCall: Equatable, Sendable {
+public struct FunctionCall: Equatable {
   
   /**
    * A parameter passed as part of the function call.
    */
-  public struct Parameter: Equatable, Sendable {
+  public struct Parameter: Equatable {
     
     /// The keyword/label of the parameter, can be `nil` if it is a wildcard
     /// (unlabled) parameter.
@@ -105,7 +125,7 @@ public struct FunctionCall: Equatable, Sendable {
   /**
    * A trailing closure attached to a function call.
    */
-  public struct TrailingClosure: Equatable, Sendable {
+  public struct TrailingClosure: Equatable {
     
     /// The parameter list of the trailing closure (e.g. `( a, b ) in`).
     public let parameters: [ String    ]
@@ -153,20 +173,34 @@ public struct FunctionCall: Equatable, Sendable {
 public extension Expression {
   
   /// `nil`
-  static var `nil`   : Self { .literal(.nil)   }
+  static let `nil`   = Self.literal(.nil)
   /// Bool `true`
-  static var `true`  : Self { .literal(.true)  }
+  static let `true`  = Self.literal(.true)
   /// Bool `false`
-  static var `false` : Self { .literal(.false) }
-  
+  static let `false` = Self.literal(.false)
+
+  /// `$0`
+  static let closureArg0 = Self.raw("$0")
+
   /// A literal integer (`42`).
+  @inlinable
   static func integer(_ value: Int)    -> Self { .literal(.integer(value)) }
   /// A literal double (`13.37`).
+  @inlinable
   static func double (_ value: Double) -> Self { .literal(.double (value)) }
   /// A literal string (`"Them Bones"`).
+  @inlinable
   static func string (_ value: String) -> Self { .literal(.string (value)) }
 
+  /// A literal string (`"Them Bones"`).
+  @inlinable
+  static func string(_ value: String?) -> Self {
+    if let value = value { return string(value) }
+    else { return .nil }
+  }
+
   /// An array of `UInt8` integers (i.e. a data literal).
+  @inlinable
   static func integerArray(_ value: [ UInt8 ]) -> Self {
     .literal(.integerArray(value.map { Int($0) }))
   }
@@ -184,7 +218,16 @@ public extension Expression {
   static func variable(_ name: String) -> Self {
     .variableReference(instance: nil, name: name)
   }
-  
+
+  /// A variable (inout) reference, e.g. `&self.sql`.
+  static func variableRef(_ instance: String, _ name: String) -> Self {
+    .raw("&\(instance).\(name)") // TODO: add expr
+  }
+  /// A variable (inout) reference, e.g. `&self.sql`.
+  static func variableRef(_ name: String) -> Self {
+    .raw("&\(name)") // TODO: add expr
+  }
+
   /// A KeyPath expression.
   static func keyPath(_ baseType: TypeReference? = nil, _ property: String)
               -> Self
@@ -282,5 +325,8 @@ public extension Expression {
 }
 
 #if swift(>=5.5)
-extension Expression : Sendable {}
+extension Expression                   : Sendable {}
+extension FunctionCall                 : Sendable {}
+extension FunctionCall.Parameter       : Sendable {}
+extension FunctionCall.TrailingClosure : Sendable {}
 #endif
