@@ -59,7 +59,11 @@ extension EnlighterASTGenerator {
 
       case .real(let value):
         switch property.propertyType {
-          case .integer    : return .double(value)
+          case .integer:
+            guard let integer = Int(exactly: value) else {
+              return cannotConvert()
+            }
+            return .integer(integer)
           case .double     : return .double(value)
           case .string     : return .string("\(value)")
           case .bool       : return value != 0 ? .true : .false

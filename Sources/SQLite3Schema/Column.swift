@@ -265,7 +265,7 @@ fileprivate extension Schema.Column.DefaultValue {
     // This actually contains SQL
     // https://www.sqlite.org/lang_createtable.html#the_default_clause
     func buildForText(_ text: String, type: Schema.ColumnType?) -> Self {
-      switch text {
+      switch text.uppercased() {
         // This happens if the NULL is explicitly specified, like:
         // `street VARCHAR DEFAULT NULL`
         case "NULL"              : return .null
@@ -274,9 +274,6 @@ fileprivate extension Schema.Column.DefaultValue {
         case "CURRENT_TIMESTAMP" : return .currentTimestamp
         default                  : break
       }
-      // There could be dynamic expressions, like `round(julianday('now'))`,
-      // but we can't resolve such?
-      
       // Some shortcuts for simple constants.
       switch type {
         case .int, .integer:
@@ -298,6 +295,13 @@ fileprivate extension Schema.Column.DefaultValue {
         return .null
       }
       defer { sqlite3_close(db) }
+      // A function may depend on runtime state. Evaluate only expressions
+      // that SQLite can prepare without functions or database access.
+      guard sqlite3_set_authorizer(db, { _, action, _, _, _, _ in
+        action == SQLITE_SELECT ? SQLITE_OK : SQLITE_DENY
+      }, nil) == SQLITE_OK else {
+        return .null
+      }
       var stmt : OpaquePointer?
       guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
         print("WARN: Could not parse DEFAULT value:", text) // eek
